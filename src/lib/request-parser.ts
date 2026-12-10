@@ -1,4 +1,4 @@
-import type { ZodIssue, ZodType } from 'zod';
+import type { output, ZodType } from 'zod';
 import { ZodError } from 'zod';
 import { AppError } from '../errors/app-error.js';
 
@@ -11,7 +11,7 @@ export function parseOrBadRequest<TSchema extends ZodType>(
   schema: TSchema,
   input: unknown,
   options?: ParseOptions
-): ReturnType<TSchema['parse']> {
+): output<TSchema> {
   try {
     return schema.parse(input);
   } catch (error) {
@@ -20,7 +20,7 @@ export function parseOrBadRequest<TSchema extends ZodType>(
         code: 'BAD_REQUEST',
         message: options?.message ?? 'Invalid request payload',
         statusCode: options?.statusCode ?? 400,
-        details: error.issues as ZodIssue[]
+        details: error.issues
       });
     }
     throw error;
