@@ -12,6 +12,7 @@ describe('docker compose deployment contract', () => {
     const writableDataMount = '- "${DATA_ROOT:-./data}:/data:rw"';
     expect(compose.split(readonlyDataMount)).toHaveLength(2);
     expect(compose).toContain(writableDataMount);
+    expect(compose).toContain('user: "${BACKEND_UID:-1000}:${BACKEND_GID:-1000}"');
     expect(compose).toContain('LOCAL_PATH_ALLOWED_ROOTS: ${DOCKER_LOCAL_PATH_ALLOWED_ROOTS:-/data}');
   });
 
@@ -37,7 +38,15 @@ describe('docker compose deployment contract', () => {
     expect(compose).toContain('"${MYSQL_BIND_ADDRESS:-127.0.0.1}:${MYSQL_PORT:-3306}:3306"');
     expect(compose).toContain('"${RCLONE_BIND_ADDRESS:-127.0.0.1}:${RCLONE_RCD_PORT:-5572}:5572"');
     expect(compose).toContain('"${BACKEND_BIND_ADDRESS:-127.0.0.1}:${BACKEND_PORT:-43107}:43107"');
-    expect(compose).toContain('"${FRONTEND_BIND_ADDRESS:-0.0.0.0}:${FRONTEND_PORT:-43117}:80"');
+    expect(compose).toContain('"${FRONTEND_BIND_ADDRESS:-127.0.0.1}:${FRONTEND_PORT:-43117}:80"');
+  });
+
+  it('requires an rclone password and ships no database or encryption password defaults', async () => {
+    const compose = await readCompose();
+
+    expect(compose).toContain('${RCLONE_RCD_PASS:?Set RCLONE_RCD_PASS in .env}');
+    expect(compose).not.toMatch(/change_me|everdrive_pass|MYSQL_ROOT_PASSWORD:-root/);
+    expect(compose).toContain('ENCRYPTION_MASTER_KEY: ${ENCRYPTION_MASTER_KEY:-}');
   });
 
   it('pins rclone and waits for healthy dependencies', async () => {

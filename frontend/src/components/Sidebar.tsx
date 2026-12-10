@@ -150,7 +150,7 @@ export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () =>
     <aside className={`sidebar ${open ? 'sidebar--open' : ''}`}>
       <div className="sidebar__brand">
         <div className="sidebar__logo">
-          <img src="https://ik.imagekit.io/everlearn/logos/everDrive.png?tr=w-72,h-72,f-auto,q-auto" alt="everDrive" />
+          <img src="/everdrive.png" alt="everDrive" />
         </div>
         <div>
           <div className="sidebar__title">everDrive</div>

@@ -39,10 +39,10 @@
 - `ENCRYPTION_MASTER_KEY`（生产必须配置）
 
 ### 1.6 Docker 相关（可选）
-- `MYSQL_ROOT_PASSWORD`
+- `MYSQL_ROOT_PASSWORD`：使用内置 MySQL 时必须自行设置
 - `MYSQL_DATABASE`
 - `MYSQL_USER`
-- `MYSQL_PASSWORD`
+- `MYSQL_PASSWORD`：使用内置 MySQL 时必须自行设置
 - `DATA_ROOT`：宿主机或 NAS 上需要同步的数据根目录
 - `DOCKER_LOCAL_PATH_ALLOWED_ROOTS`：容器内允许选择的路径，默认 `/data`
 - `MYSQL_BIND_ADDRESS`：默认 `127.0.0.1`
@@ -54,6 +54,8 @@
 - `BACKEND_PORT`
 - `BACKEND_BIND_ADDRESS`：默认 `127.0.0.1`
 - `FRONTEND_PORT`
+- `FRONTEND_BIND_ADDRESS`：默认 `127.0.0.1`。对外开放前先配置认证。
+- `BACKEND_UID` / `BACKEND_GID`：默认均为 `1000`，可设为宿主数据目录的所有者。
 - `VITE_DEFAULT_API_MODE`
 - `DB_MIGRATE_MAX_RETRIES`
 - `DB_MIGRATE_RETRY_DELAY_SECONDS`
@@ -194,7 +196,7 @@ DOCKER_LOCAL_PATH_ALLOWED_ROOTS=/data
 DOCKER_RCLONE_RCD_URL=http://rclone:5572
 ```
 
-`DATA_ROOT` 会只读挂载到 backend 和 rclone 的 `/data`。映射任务必须使用容器内路径，例如 `/data/photos`。加密同步产生的临时文件通过共享的 `everdrive_tmp` 数据卷交给 rclone 上传。该卷在 backend 和 rclone 中均为可写，用于远程 SMB/SFTP 来源启用加密时的临时下载；请确保磁盘空间足够。
+`DATA_ROOT` 会挂载到 backend 和 rclone 的 `/data`，backend 用于写入恢复结果，rclone 只读。后端以非 root 用户运行，启动前为该 UID/GID 授予数据目录所需权限。已有的 `everdrive_tmp` 卷也必须允许该用户写入。映射任务必须使用容器内路径，例如 `/data/photos`。加密同步产生的临时文件通过共享的 `everdrive_tmp` 数据卷交给 rclone 上传。该卷在 backend 和 rclone 中均为可写，用于远程 SMB/SFTP 来源启用加密时的临时下载；请确保磁盘空间足够。
 
 ```bash
 cd ~/everdrive
