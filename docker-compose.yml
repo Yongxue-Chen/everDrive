@@ -83,6 +83,7 @@ services:
     volumes:
       - "${DATA_ROOT:-./data}:/data:rw"
       - everdrive_tmp:/var/lib/everdrive/tmp
+      - everdrive_runtime:/app/runtime
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:43107/ready').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 10s
@@ -112,3 +113,4 @@ volumes:
   mysql_data:
   rclone_config:
   everdrive_tmp:
+  everdrive_runtime:
